@@ -9,6 +9,7 @@ param apimSubscriptionsConfig array = []
 param inferenceAPIType string = 'AzureOpenAI'
 param inferenceAPIPath string = 'inference' // Path to the inference API in the APIM service
 param foundryProjectName string = 'default'
+param deployerPrincipalId string = ''
 
 // ------------------
 //    VARIABLES
@@ -37,6 +38,7 @@ module foundryModule '../../modules/cognitive-services/v3/foundry.bicep' = {
       modelsConfig: modelsConfig
       apimPrincipalId: apimModule.outputs.principalId
       foundryProjectName: foundryProjectName
+      deployerPrincipalId: deployerPrincipalId
     }
   }
 
@@ -122,12 +124,12 @@ resource contentSafetyRoleAssignment 'Microsoft.Authorization/roleAssignments@20
   }
 }
 
-resource contentSafetyRoleAssignmentToDeployer 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+resource contentSafetyRoleAssignmentToDeployer 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (deployerPrincipalId != '') {
   scope: contentSafetyResource
-  name: guid(subscription().id, resourceGroup().id, contentSafetyResource.name, cognitiveServicesReaderDefinitionID, deployer().objectId)
+  name: guid(subscription().id, resourceGroup().id, contentSafetyResource.name, cognitiveServicesReaderDefinitionID, deployerPrincipalId)
   properties: {
       roleDefinitionId: cognitiveServicesReaderDefinitionID
-      principalId: deployer().objectId
+      principalId: deployerPrincipalId
   }
 }
 

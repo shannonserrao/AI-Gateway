@@ -31,6 +31,8 @@ param appInsightsInstrumentationKey string = ''
 @description('The resource ID for Application Insights')
 param appInsightsId string = ''
 
+@description('The object ID of the deployer principal for role assignments. If empty, the deployer role assignment is skipped.')
+param deployerPrincipalId string = ''
 
 // ------------------
 //    VARIABLES
@@ -80,12 +82,12 @@ resource aiProject 'Microsoft.CognitiveServices/accounts/projects@2025-04-01-pre
 
 
 var aiProjectManagerRoleDefinitionID = 'eadc314b-1a2d-4efa-be10-5d325db5065e' 
-resource aiProjectManagerRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for (config, i) in aiServicesConfig: {
+resource aiProjectManagerRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for (config, i) in aiServicesConfig: if (deployerPrincipalId != '') {
     scope: cognitiveServices[i]
     name: guid(subscription().id, resourceGroup().id, config.name, aiProjectManagerRoleDefinitionID)
     properties: {
       roleDefinitionId: resourceId('Microsoft.Authorization/roleDefinitions', aiProjectManagerRoleDefinitionID)
-      principalId: deployer().objectId
+      principalId: deployerPrincipalId
     }
 }]
 
